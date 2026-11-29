@@ -21,7 +21,8 @@ public class SmartDocBlock {
     private String id;
 
     /**
-     * 内容块类型，取值见官方 BlockType 枚举
+     * 内容块类型，须传官方 BlockType 枚举名，如 BLOCK_TYPE_TEXT（文本）、BLOCK_TYPE_TODO（待办）、
+     * BLOCK_TYPE_DIVIDER（分割线）、BLOCK_TYPE_VIEW（智能表格视图）等；不能传小写 "text"
      */
     @JsonProperty("type")
     private String type;

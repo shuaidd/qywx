@@ -26,7 +26,7 @@ public class CreateDocRequest {
     @JsonProperty("fatherid")
     private String fatherId;
     /**
-     * 文档类型, 3:文档 4:表格 10:智能表格
+     * 文档类型, 3:文档 4:表格 10:智能表格 11:智能文档
      */
     @JsonProperty("doc_type")
     private Integer docType;

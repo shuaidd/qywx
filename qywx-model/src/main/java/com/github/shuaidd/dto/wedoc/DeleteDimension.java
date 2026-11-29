@@ -17,7 +17,7 @@ public class DeleteDimension {
     @JsonProperty("sheet_id")
     private String sheetId;
     /**
-     * 声明删除的维度为行或者列。详见 Dimension
+     * 声明删除的维度为行或者列：必须是大写单数 ROW / COLUMN（复数 ROWS、COLUMNS 或小写都返回 errcode 2400001）
      */
     @JsonProperty("dimension")
     private String dimension;
@@ -27,7 +27,7 @@ public class DeleteDimension {
     @JsonProperty("start_index")
     private Integer startIndex;
     /**
-     * 删除行列的终止序号（从1开始）
+     * 删除行列的终止序号（从1开始）；区间左闭右开 [start_index, end_index)，不含 end_index 这一维度
      */
     @JsonProperty("end_index")
     private Integer endIndex;
