@@ -48,4 +48,14 @@ public class SheetField {
     private CurrencyFieldProperty propertyCurrency;
     @JsonProperty("property_ww_group")
     private WwGroupFieldProperty propertyWwGroup;
+    /**
+     * 百分数类型的字段属性
+     */
+    @JsonProperty("property_percentage")
+    private PercentageFieldProperty propertyPercentage;
+    /**
+     * 条码类型的字段属性
+     */
+    @JsonProperty("property_barcode")
+    private BarcodeFieldProperty propertyBarcode;
 }

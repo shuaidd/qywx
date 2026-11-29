@@ -14,12 +14,12 @@ public class CellOption {
     @JsonProperty("id")
     private String id;
     /**
-     * 选项颜色。新增选项时填写
+     * 选项内容。新增选项时填写，已经存在时优先匹配已经存在的选项，否则会新增选项
      */
     @JsonProperty("text")
     private String text;
     /**
-     * 要填写的选项内容。新增选项时填写，已经存在时优先匹配已经存在的选项，否则会新增选项
+     * 选项颜色（Style）。新增选项时填写
      */
     @JsonProperty("style")
     private Integer style;

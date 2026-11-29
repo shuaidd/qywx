@@ -10,7 +10,10 @@ public class ReferenceFieldProperty {
 
     @JsonProperty("sub_id")
     private String subId;
-    @JsonProperty("filed_id")
+    /**
+     * 关联字段的 ID。官方参数名为 field_id，Java 字段名沿用 filedId 以兼容既有调用方
+     */
+    @JsonProperty("field_id")
     private String filedId;
     @JsonProperty("is_multiple")
     private Boolean isMultiple;

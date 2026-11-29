@@ -32,9 +32,4 @@ public class RecordRuleList {
      */
     @JsonProperty("value")
     private List<String> value;
-    /**
-     * otherPriv
-     */
-    @JsonProperty("other_priv")
-    private Integer otherPriv;
 }

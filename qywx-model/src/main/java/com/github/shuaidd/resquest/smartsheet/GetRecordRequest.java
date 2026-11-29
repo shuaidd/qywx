@@ -1,7 +1,7 @@
 package com.github.shuaidd.resquest.smartsheet;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.github.shuaidd.dto.smartsheet.SortInfo;
+import com.github.shuaidd.dto.smartsheet.RecordSortInfo;
 import com.github.shuaidd.resquest.OffsetPageRequest;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -55,5 +55,5 @@ public class GetRecordRequest extends OffsetPageRequest {
      * sort
      */
     @JsonProperty("sort")
-    private List<SortInfo> sort;
+    private List<RecordSortInfo> sort;
 }
