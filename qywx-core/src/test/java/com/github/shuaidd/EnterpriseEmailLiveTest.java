@@ -44,6 +44,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * 企业邮箱管理接口的真实企业微信联调：用自建应用的 corpId + secret 把 qywx-core 的 24 条邮箱路由完整跑一遍。
  * <p>
  * 默认跳过；只有显式设置 {@code QYWX_LIVE=true} 时才执行，避免普通构建依赖网络与凭据。读取环境变量：
+ * {@code QYWX_LIVE_PROBE}（可选，默认开；设为 false 时跳过 @BeforeAll 里的可信 IP 探针，只跑部分用例时用它避免多调别的接口），
  * {@code QYWX_CORP_ID}（企业号）、{@code QYWX_SECRET}（自建应用 secret）、{@code QYWX_APP}（应用名，默认 email-live）、
  * {@code QYWX_AGENT_ID}（应用 agentId，默认 1000002；只写进配置，qywx-core 不会把它带进请求）、
  * {@code QYWX_EMAIL_USER_ID} 或 {@code QYWX_USER_ID}（可选，指定用来测用户功能属性 / 未读数 / 会议邮件 / 高级功能账号的成员 userid；
@@ -66,8 +67,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * 新地址用固定值而不是时间戳，反复联调只会在邮箱上多留这一个别名。
  * 所有输出只打印数量、长度与错误码，不打印 secret、access_token、邮箱地址、邮件内容。
  * <p>
- * 自建应用未开通对应权限时企业微信返回 48002 / 48004、企业未开通邮箱高级功能时返回 751001：按「跳过」处理并打出错误码
- * （这是企业微信的授权 / 开通策略，不是 SDK 缺陷）；其余异常照常让用例失败。
+ * 自建应用未开通对应权限时企业微信返回 48002 / 48004、企业未开通邮箱高级功能时返回 751001、
+ * 会议邮件被会议服务拒绝时返回 680101：按「跳过」处理并打出错误码（这是企业微信的授权 / 开通策略，不是 SDK 缺陷）；
+ * 其余异常照常让用例失败。跳过不等于联调通过，复跑时要看 [skipped] 行里的错误码。
  * <p>
  * 运行（仓库根目录，PowerShell）：
  * <pre>
@@ -90,7 +92,9 @@ public class EnterpriseEmailLiveTest {
 
     /**
      * 按环境限制「跳过」而不是判失败的企业微信错误码：
-     * 48002 api forbidden、48004 授权关系无效（自建应用未勾选对应权限）；751001 vip not opened（企业未开通高级功能）
+     * 48002 api forbidden、48004 授权关系无效（自建应用未勾选对应权限）；751001 vip not opened（企业未开通高级功能）；
+     * 680101 Meeting Error（会议服务侧错误：已按官方示例把 hosts / meeting_admins / reminders / option / schedule_admins 全部填上仍复现，
+     * 换 Content-Type 也不变，载荷因素已排除，推测是自建应用缺「会议」权限或企业未开通腾讯会议，需在管理后台确认后再单独复跑会议用例）
      */
     private static final Map<String, String> SKIPPABLE_CODES = new HashMap<String, String>();
 
@@ -98,6 +102,7 @@ public class EnterpriseEmailLiveTest {
         SKIPPABLE_CODES.put("48002", "自建应用未开通该接口权限");
         SKIPPABLE_CODES.put("48004", "自建应用授权关系无效");
         SKIPPABLE_CODES.put("751001", "企业未开通邮箱高级功能");
+        SKIPPABLE_CODES.put("680101", "会议服务返回 Meeting Error（疑似应用缺会议权限或企业未开通腾讯会议）");
     }
 
     /** 收件箱列表可能晚于发送动作落库，最多轮询这些轮 */
@@ -189,7 +194,7 @@ public class EnterpriseEmailLiveTest {
     }
 
     /**
-     * 48002 / 48004 / 751001 是凭据权限或企业开通状态所致而不是 SDK 缺陷：这类错误按「跳过」处理并打出错误码与原因，
+     * 48002 / 48004 / 751001 / 680101 是凭据权限或企业开通状态所致而不是 SDK 缺陷：这类错误按「跳过」处理并打出错误码与原因，
      * 其余异常原样抛出让用例失败。JUnit 5.10 只有 TestExecutionExceptionHandler 接口（方法级注解要 5.13），所以用嵌套 Extension 实现
      */
     static class SkippableErrorHandler implements TestExecutionExceptionHandler {
@@ -210,9 +215,14 @@ public class EnterpriseEmailLiveTest {
     /**
      * 企业微信先校验调用方出口 IP（errcode 60020 不在可信 IP）再做业务校验：这里用最轻量的读请求提前探明，
      * 避免整组用例都报成同一个看不懂的错。联调时首个请求偶发 48002 而紧接着重发就成功（服务端权限缓存预热），
-     * 所以失败一次后等 1 秒再探一次；仍不是 60020 就继续，让后面的用例自己给出结论
+     * 所以失败一次后等 1 秒再探一次；仍不是 60020 就继续，让后面的用例自己给出结论。
+     * 只跑部分用例、不想多调 get_email_alias 时，设 QYWX_LIVE_PROBE=false 跳过探针
      */
     private void probeTrustedIp() {
+        if ("false".equalsIgnoreCase(System.getenv("QYWX_LIVE_PROBE"))) {
+            System.out.println("[live] trusted-ip probe 已按 QYWX_LIVE_PROBE=false 跳过");
+            return;
+        }
         for (int attempt = 1; attempt <= 2; attempt++) {
             try {
                 emailService.getEmailAlias(app);
@@ -559,25 +569,27 @@ public class EnterpriseEmailLiveTest {
     }
 
     /**
-     * 发送会议邮件：会议管理员必须是 to.userids 里的企业成员，所以需要一个真实 userid；没有可用成员时跳过
+     * 发送会议邮件：会议管理员必须是 to.userids 里的企业成员，所以需要一个真实 userid；没有可用成员时跳过。
+     * 请求只用 userid，不依赖应用邮箱地址，所以单独跑这个用例时不需要先跑 get_email_alias。
+     * 主持人和管理员都指向该成员。联调实测 hosts / reminders / option / schedule_admins 填与不填，服务端都返回 680101 Meeting Error，
+     * 载荷不是失败原因（见 SKIPPABLE_CODES）；该错误按「跳过」处理并打出错误码，不算联调通过
      */
     @Test
     @Order(51)
     void sendMeetingEmailCreatesMeeting() {
-        requireAppMailbox();
         String userId = requireSampleUserId();
 
         ComposeEmailRequest request = new ComposeEmailRequest();
         request.setTo(userids(userId));
         request.setSubject(MARKER + "-meeting");
         request.setContent("qywx-core live meeting mail " + STAMP);
-        request.setContentType("text");
         request.setSchedule(schedule());
+        request.getSchedule().setLocation("qywx-core live meeting");
+        request.getSchedule().setReminders(reminders());
         ComposeEmailRequest.EmailMeeting meeting = new ComposeEmailRequest.EmailMeeting();
+        meeting.setHosts(userids(userId));
         meeting.setMeetingAdmins(userids(userId));
-        ComposeEmailRequest.EmailMeetingOption option = new ComposeEmailRequest.EmailMeetingOption();
-        option.setPassword("123456");
-        meeting.setOption(option);
+        meeting.setOption(meetingOption());
         request.setMeeting(meeting);
 
         emailService.sendMeetingEmail(request, app);
@@ -1066,6 +1078,38 @@ public class EnterpriseEmailLiveTest {
         ComposeEmailRequest.EmailRecipients recipients = new ComposeEmailRequest.EmailRecipients();
         recipients.setEmails(Collections.singletonList(email));
         return recipients;
+    }
+
+    /**
+     * 会议邮件的提醒设置：官方示例里 schedule 带 reminders；这里设为开始前 15 分钟提醒、东八区、不重复，
+     * 避免联调创建出周期性会议（实测加不加 reminders 服务端都返回 680101，不是失败原因）
+     */
+    private ComposeEmailRequest.EmailReminder reminders() {
+        ComposeEmailRequest.EmailReminder reminders = new ComposeEmailRequest.EmailReminder();
+        reminders.setIsRemind(1);
+        reminders.setRemindBeforeEventMins(15);
+        reminders.setTimezone(8);
+        reminders.setIsRepeat(0);
+        reminders.setIsCustomRepeat(0);
+        return reminders;
+    }
+
+    /**
+     * 会议基础设置：按官方文档示例把全部字段都填上，只有 auto_record 改成 0（官方示例是 2 云录制），
+     * 不给企业留下录制文件；其余取值与官方示例一致，便于服务端放行后对照排查
+     */
+    private ComposeEmailRequest.EmailMeetingOption meetingOption() {
+        ComposeEmailRequest.EmailMeetingOption option = new ComposeEmailRequest.EmailMeetingOption();
+        option.setPassword("123456");
+        option.setAutoRecord(0);
+        option.setEnableWaitingRoom(true);
+        option.setAllowEnterBeforeHost(true);
+        option.setEnterRestraint(0);
+        option.setEnableScreenWatermark(true);
+        option.setEnableEnterMute(0);
+        option.setRemindScope(2);
+        option.setWaterMarkType(0);
+        return option;
     }
 
     private ComposeEmailRequest.EmailRecipients userids(String userId) {
