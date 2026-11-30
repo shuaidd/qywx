@@ -724,7 +724,7 @@ public interface ExternalContactClient extends CommonClient {
      * @param app     应用名
      * @return BaseResponse
      */
-    @RequestLine("POST /externalcontact/get_product_album_list?app={app}")
+    @RequestLine("POST /externalcontact/update_product_album?app={app}")
     @Headers(HEAD)
     BaseResponse updateProductAlbum(UpdateProductAlbumRequest request, @Param("app") String app);
 

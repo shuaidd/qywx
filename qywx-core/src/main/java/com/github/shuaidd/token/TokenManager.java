@@ -12,7 +12,6 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 /**
  * 描述 访问令牌管理：按应用缓存 access_token，过期或在令牌失效后重新获取。
@@ -109,7 +108,7 @@ public class TokenManager {
         if (application == null) {
             List<String> validAppNames = config.getApplicationList().stream()
                     .map(ApplicationProperties::getApplicationName)
-                    .collect(Collectors.toList());
+                    .toList();
             throw new ParamCheckException("应用名称【" + applicationName + "】无效，不在有效配置列表之内-->" + validAppNames);
         }
 
