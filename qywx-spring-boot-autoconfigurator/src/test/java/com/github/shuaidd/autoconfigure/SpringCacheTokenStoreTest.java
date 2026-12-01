@@ -6,7 +6,6 @@ import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.concurrent.ConcurrentMapCache;
 import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
-import org.springframework.lang.NonNull;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -118,17 +117,17 @@ public class SpringCacheTokenStoreTest {
     public void propagatesCacheFailures() {
         CacheManager cacheManager = new CacheManager() {
             @Override
-            public Cache getCache(@NonNull String name) {
+            public Cache getCache(String name) {
                 return new ConcurrentMapCache(name) {
                     @Override
-                    public ValueWrapper get(@NonNull Object key) {
+                    public ValueWrapper get(Object key) {
                         throw new IllegalStateException("cache down");
                     }
                 };
             }
 
             @Override
-            public @NonNull Collection<String> getCacheNames() {
+            public Collection<String> getCacheNames() {
                 return new ArrayList<>();
             }
         };

@@ -31,7 +31,6 @@ import com.github.shuaidd.resquest.externalcontact.CustomerAcquisitionChatKeyReq
 import com.github.shuaidd.resquest.externalcontact.CustomerAcquisitionCustomerListRequest;
 import com.github.shuaidd.resquest.externalcontact.CustomerAcquisitionLinkIdRequest;
 import com.github.shuaidd.resquest.externalcontact.CustomerAcquisitionLinkListRequest;
-import com.github.shuaidd.dto.externalcontact.CustomerAcquisitionPriorityOption;
 import com.github.shuaidd.dto.externalcontact.CustomerAcquisitionRange;
 import com.github.shuaidd.resquest.externalcontact.CustomerAcquisitionStatisticRequest;
 import com.github.shuaidd.resquest.externalcontact.CustomerStrategyCreateRequest;
@@ -111,7 +110,6 @@ import com.github.shuaidd.response.externalcontact.CreateCustomerAcquisitionLink
 import com.github.shuaidd.response.externalcontact.CustomerAcquisitionLinkResponse;
 import com.github.shuaidd.response.externalcontact.CustomerAcquisitionQuotaResponse;
 import com.github.shuaidd.response.externalcontact.CustomerAcquisitionStatisticResponse;
-import com.github.shuaidd.response.externalcontact.CustomerAcquisitionChatInfoResponse;
 import com.github.shuaidd.response.externalcontact.CustomerAcquisitionCustomerListResponse;
 import com.github.shuaidd.response.externalcontact.CustomerAcquisitionLinkListResponse;
 import com.github.shuaidd.response.externalcontact.CustomerStrategyIdResponse;
@@ -146,7 +144,6 @@ import com.github.shuaidd.response.externalcontact.MomentStrategyRangeResponse;
 import com.github.shuaidd.response.externalcontact.MomentStrategyResponse;
 import com.github.shuaidd.response.externalcontact.MomentTaskResponse;
 import com.github.shuaidd.response.externalcontact.MsgTemplateResponse;
-import com.github.shuaidd.response.externalcontact.OpenGidToChatIdResponse;
 import com.github.shuaidd.response.externalcontact.ProductAlbumListResponse;
 import com.github.shuaidd.response.externalcontact.SendSchoolNotificationResponse;
 import com.github.shuaidd.response.externalcontact.ServedContactListResponse;
@@ -173,10 +170,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.ZoneId;

@@ -51,7 +51,7 @@ public class JacksonJsonEncoder implements Encoder {
      */
     public static JacksonJsonEncoder indented() {
         return new JacksonJsonEncoder(new ObjectMapper()
-                .setSerializationInclusion(JsonInclude.Include.NON_NULL)
+                .setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL)
                 .enable(SerializationFeature.INDENT_OUTPUT)
                 .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS), FORM_CONTENT_TYPE);
     }
